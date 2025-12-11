@@ -1,20 +1,27 @@
-@extends('layouts.app')
+@extends('layout')
+@section('title','Tambah Kategori')
 
 @section('content')
-<div class="container mt-4">
+<h2 class="text-xl font-bold mb-4">Tambah Kategori</h2>
 
-    <h3>Tambah Category</h3>
-
-    <form action="{{ route('categories.store') }}" method="POST">
+<div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
+    <form method="POST" action="{{ route('categories.store') }}">
         @csrf
-        <div class="mb-3">
-            <label>Nama Category</label>
-            <input type="text" name="name" class="form-control" required>
+
+        <label class="block mb-2">Nama Kategori</label>
+        <input type="text" name="name"
+               class="w-full p-2 border rounded dark:bg-gray-700"
+               required>
+
+        <div class="mt-4">
+            <button class="px-4 py-2 bg-indigo-600 text-white rounded">
+                Simpan
+            </button>
+            <a href="{{ route('categories.index') }}"
+               class="ml-3 text-gray-600 dark:text-gray-300">
+               Batal
+            </a>
         </div>
-
-        <button class="btn btn-primary">Simpan</button>
-        <a href="{{ route('categories.index') }}" class="btn btn-secondary">Kembali</a>
     </form>
-
 </div>
 @endsection

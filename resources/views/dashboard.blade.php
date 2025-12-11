@@ -1,58 +1,82 @@
 @extends('layouts.app')
 
 @section('content')
-<h1 class="mb-4">Dashboard Financial Tracker</h1>
 
-<div class="row mb-4">
-    <div class="col-md-4">
-        <div class="p-4 bg-success text-white rounded">
-            <h4>Total Income (Bulan Ini)</h4>
-            <h2>Rp {{ number_format($totalIncome) }}</h2>
-        </div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+
+    <!-- Income -->
+    <div class="p-5 bg-white dark:bg-gray-800 rounded-lg shadow">
+        <h4 class="text-gray-500 dark:text-gray-400 text-sm">Income</h4>
+        <p class="text-2xl font-bold text-green-500 dark:text-green-400 mt-1">
+            Rp {{ number_format($Income, 0, ',', '.') }}
+        </p>
     </div>
 
-    <div class="col-md-4">
-        <div class="p-4 bg-danger text-white rounded">
-            <h4>Total Expense (Bulan Ini)</h4>
-            <h2>Rp {{ number_format($totalExpense) }}</h2>
-        </div>
+    <!-- Expense -->
+    <div class="p-5 bg-white dark:bg-gray-800 rounded-lg shadow">
+        <h4 class="text-gray-500 dark:text-gray-400 text-sm">Total Expense</h4>
+        <p class="text-2xl font-bold text-red-500 dark:text-red-400 mt-1">
+            Rp {{ number_format($totalExpense, 0, ',', '.') }}
+        </p>
     </div>
 
-    <div class="col-md-4">
-        <div class="p-4 bg-primary text-white rounded">
-            <h4>Saldo</h4>
-            <h2>Rp {{ number_format($balance) }}</h2>
-        </div>
+    <!-- Balance -->
+    <div class="p-5 bg-white dark:bg-gray-800 rounded-lg shadow">
+        <h4 class="text-gray-500 dark:text-gray-400 text-sm">Balance</h4>
+        <p class="text-2xl font-bold text-blue-500 dark:text-blue-400 mt-1">
+            Rp {{ number_format($balance, 0, ',', '.') }}
+        </p>
     </div>
+
 </div>
 
-<h3>Riwayat Transaksi</h3>
+<!-- GRAPH -->
+<div class="bg-white dark:bg-gray-800 shadow rounded-lg p-6">
+    <h3 class="text-lg font-semibold mb-3">Grafik Keuangan Bulanan</h3>
 
-<table class="table table-bordered mt-3">
-    <thead>
-        <tr>
-            <th>Tanggal</th>
-            <th>Kategori</th>
-            <th>Tipe</th>
-            <th>Nominal</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach($transactions as $trx)
-        <tr>
-            <td>{{ $trx->date }}</td>
-            <td>{{ $trx->category->name }}</td>
-            <td>{{ ucfirst($trx->type) }}</td>
-            <td>Rp {{ number_format($trx->amount) }}</td>
-        </tr>
-        @endforeach
+    <canvas id="financeChart" height="120"></canvas>
+</div>
 
-        @if($transactions->isEmpty())
-        <tr>
-            <td colspan="4" class="text-center text-muted">Belum ada transaksi</td>
-        </tr>
-        @endif
-    </tbody>
-</table>
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const ctx = document.getElementById('financeChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Income', 'Expense'],
+            datasets: [{
+                label: 'Jumlah (Rp)',
+                data: [
+                    {{ $Income }},
+                    {{ $totalExpense }}
+                ],
+                backgroundColor: [
+                    'rgba(16, 185, 129, 0.8)', // green
+                    'rgba(239, 68, 68, 0.8)'  // red
+                ],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    ticks: {
+                        color: document.documentElement.classList.contains('dark')
+                            ? '#fff' : '#000'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: document.documentElement.classList.contains('dark')
+                            ? '#fff' : '#000'
+                    }
+                }
+            }
+        }
+    });
+</script>
 
 @endsection

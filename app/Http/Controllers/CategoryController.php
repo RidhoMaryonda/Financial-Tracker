@@ -9,7 +9,7 @@ class CategoryController extends Controller
 {
     public function index()
     {
-        $categories = Category::all();
+        $categories = Category::latest()->get();
         return view('categories.index', compact('categories'));
     }
 
@@ -21,42 +21,37 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required'
+            'name' => 'required|string|max:100'
         ]);
 
         Category::create([
             'name' => $request->name
         ]);
 
-        return redirect()->route('categories.index')
-            ->with('success', 'Category berhasil ditambahkan');
+        return redirect()->route('categories.index')->with('success', 'Kategori berhasil dibuat!');
     }
 
-    public function edit($id)
+    public function edit(Category $category)
     {
-        $category = Category::findOrFail($id);
         return view('categories.edit', compact('category'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Category $category)
     {
         $request->validate([
-            'name' => 'required'
+            'name' => 'required|string|max:100'
         ]);
 
-        $category = Category::findOrFail($id);
-        $category->update(['name' => $request->name]);
+        $category->update([
+            'name' => $request->name
+        ]);
 
-        return redirect()->route('categories.index')
-            ->with('success', 'Category berhasil diupdate');
+        return redirect()->route('categories.index')->with('success', 'Kategori berhasil diupdate!');
     }
 
-    public function destroy($id)
+    public function destroy(Category $category)
     {
-        $category = Category::findOrFail($id);
         $category->delete();
-
-        return redirect()->route('categories.index')
-            ->with('success', 'Category berhasil dihapus');
+        return back()->with('success', 'Kategori berhasil dihapus!');
     }
 }

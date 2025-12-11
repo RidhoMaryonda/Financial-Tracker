@@ -23,16 +23,16 @@ class TransactionController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'category_id' => 'required',
-            'type' => 'required|in:income,expense',
-            'amount' => 'required|numeric',
-            'date' => 'required|date'
+            'category_id' => 'required|exists:categories,id',
+            'type'        => 'required|in:income,expense',
+            'amount'      => 'required|numeric',
+            'date'        => 'required|date',
+            'note'        => 'nullable|string'
         ]);
 
         Transaction::create($request->all());
 
-        return redirect()->route('transactions.index')
-            ->with('success', 'Transaction added successfully');
+        return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil ditambahkan!');
     }
 
     public function edit(Transaction $transaction)
@@ -44,23 +44,21 @@ class TransactionController extends Controller
     public function update(Request $request, Transaction $transaction)
     {
         $request->validate([
-            'category_id' => 'required',
-            'type' => 'required|in:income,expense',
-            'amount' => 'required|numeric',
-            'date' => 'required|date'
+            'category_id' => 'required|exists:categories,id',
+            'type'        => 'required|in:income,expense',
+            'amount'      => 'required|numeric',
+            'date'        => 'required|date',
+            'note'        => 'nullable|string'
         ]);
 
         $transaction->update($request->all());
 
-        return redirect()->route('transactions.index')
-            ->with('success', 'Transaction updated successfully');
+        return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil diperbarui!');
     }
 
     public function destroy(Transaction $transaction)
     {
         $transaction->delete();
-
-        return redirect()->route('transactions.index')
-            ->with('success', 'Transaction deleted successfully');
+        return back()->with('success', 'Transaksi berhasil dihapus!');
     }
 }
